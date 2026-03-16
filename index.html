@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Master | Загрузка</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8">
+        <h1 class="text-3xl font-bold text-slate-800 mb-2 text-center">Создать Квиз</h1>
+        <p class="text-slate-500 mb-8 text-center text-sm">Загрузите PDF с вопросами (формат: вопрос, 3 варианта, ответ)</p>
+        
+        <div class="space-y-4">
+            <div class="border-2 border-dashed border-slate-200 rounded-lg p-6 text-center hover:border-indigo-400 transition-colors">
+                <input type="file" id="pdfFile" class="hidden" accept="application/pdf">
+                <label for="pdfFile" class="cursor-pointer text-indigo-600 font-medium hover:text-indigo-700">
+                    Выберите PDF-файл
+                </label>
+                <div id="fileName" class="text-xs text-slate-400 mt-2 italic">Файл не выбран</div>
+            </div>
+            
+            <button onclick="upload()" id="uploadBtn" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 active:scale-[0.98]">
+                Создать игру
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Отображение имени выбранного файла
+        document.getElementById('pdfFile').onchange = function() {
+            document.getElementById('fileName').innerText = this.files[0]?.name || "Файл не выбран";
+        };
+
+        async function upload() {
+            const fileInput = document.getElementById("pdfFile");
+            if (!fileInput.files[0]) return alert("Выберите файл!");
+
+            const btn = document.getElementById("uploadBtn");
+            btn.innerText = "Загрузка...";
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append("pdf", fileInput.files[0]);
+
+            try {
+                const res = await fetch("/upload", { method: "POST", body: formData });
+                const data = await res.json();
+                
+                if (data.status === "success") {
+                    alert(`Готово! Загружено вопросов: ${data.count}`);
+                    window.location.href = "play.html";
+                }
+            } catch (e) {
+                alert("Ошибка при загрузке");
+            } finally {
+                btn.innerText = "Создать игру";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
